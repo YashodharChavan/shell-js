@@ -1,7 +1,7 @@
 const { COMMANDS } = require("./constants");
-const { process } = require("./commandProcessor");
-const stdin = require("prompt-sync")();
 const { STATES } = require("./fileSystem");
+const { process } = require("./core/commandProcessor");
+const stdin = require("prompt-sync")();
 
 while (true) {
   const commandLine = stdin(`${STATES.currentDirectoryPath} % `);

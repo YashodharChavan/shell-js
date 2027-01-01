@@ -1,5 +1,6 @@
 const { COMMANDS, DAYS, MONTHS } = require("./constants");
 const { FILE_SYSTEM, STATES } = require("./fileSystem");
+const { resolvePath, directoryExists } = require("./utils");
 
 const echo = (args) => {
   return {
@@ -36,7 +37,17 @@ const pwd = (args) => {
 };
 
 const ls = (args) => {
-  const entries = Object.keys(STATES.currentDirectory);
+  const searchDirectory = !args[0]
+    ? STATES.currentDirectory
+    : resolvePath(args[0]);
+
+  if (!directoryExists(searchDirectory)) {
+    return {
+      stdout: "",
+      stderr: `ls: ${searchDirectory}: No such file or directory`,
+    };
+  }
+  const entries = Object.keys(FILE_SYSTEM[searchDirectory]);
   const columnWidth = Math.max(...entries.map((entry) => entry.length)) + 2;
 
   return {
@@ -45,35 +56,10 @@ const ls = (args) => {
   };
 };
 
-const resolvePathSegment = (currentDirectory, segment) => {
-  if (segment.startsWith("..")) {
-    const pathSegments = currentDirectory.split("/");
-    const parentDirectory = pathSegments
-      .slice(0, pathSegments.length - 1)
-      .join("/");
-
-    return !parentDirectory ? "/" : parentDirectory;
-  }
-
-  return currentDirectory === "/"
-    ? currentDirectory + segment
-    : currentDirectory + "/" + segment;
-};
-
-const resolvePath = (path) => {
-  if (path.startsWith("/")) return path;
-  const segments = path.split("/").filter(Boolean);
-
-  return segments.reduce((currentDirectory, segment) => {
-    return resolvePathSegment(currentDirectory, segment);
-  }, STATES.currentDirectoryPath);
-};
-
 const cd = (args) => {
-  const entries = Object.keys(FILE_SYSTEM);
   const newPath = resolvePath(args[0]);
 
-  if (!entries.includes(newPath))
+  if (!directoryExists(newPath))
     return {
       stdout: "",
       stderr: `cd: no such file or directory: ${args}`,
