@@ -36,17 +36,42 @@ const pwd = (args) => {
 };
 
 const ls = (args) => {
-  const entrires = Object.keys(STATES.currentDirectory.children);
-  const columnWidth = Math.max(...entrires.map((entry) => entry.length)) + 2;
+  const entries = Object.keys(STATES.currentDirectory);
+  const columnWidth = Math.max(...entries.map((entry) => entry.length)) + 2;
 
   return {
-    stdout: entrires.map((entry) => entry.padEnd(columnWidth)).join(""),
+    stdout: entries.map((entry) => entry.padEnd(columnWidth)).join(""),
     stderr: "",
   };
 };
 
+const resolvePath = (path) => {
+  if (path.startsWith("/")) return path;
+
+  if (path.startsWith("..")) {
+    const parts = path.split("/").filter(Boolean).length;
+    const entries = STATES.currentDirectoryPath.split("/");
+
+    const newPath = entries.slice(0, entries.length - parts).join("/");
+    return newPath === "" ? "/" : newPath;
+  }
+
+  const currentPath = STATES.currentDirectoryPath;
+  return currentPath === "/" ? currentPath + path : currentPath + "/" + path;
+};
+
 const cd = (args) => {
-  console.log(args);
+  const entries = Object.keys(FILE_SYSTEM);
+  const newPath = resolvePath(args[0]);
+
+  if (!entries.includes(newPath))
+    return {
+      stdout: "",
+      stderr: `cd: no such file or directory: ${args}`,
+    };
+
+  STATES.currentDirectory = FILE_SYSTEM[newPath];
+  STATES.currentDirectoryPath = newPath;
 
   return {
     stdout: "",

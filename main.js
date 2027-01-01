@@ -8,6 +8,7 @@ while (true) {
   const split = commandLine.split(/\s+/);
 
   const command = split[0];
+  if (!command) continue;
   const args = split.slice(1);
 
   switch (command) {
@@ -16,7 +17,7 @@ while (true) {
 
     default:
       const { stdout, stderr } = process(command, args);
-      if (stdout) console.log(stdout);
-      if (stderr) console.log(stderr);
+      if (stdout) console.log(stdout + "\n");
+      if (stderr) console.log(stderr + "\n");
   }
 }
