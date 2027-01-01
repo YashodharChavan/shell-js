@@ -105,16 +105,36 @@ const touch = (args) => {
   const directoryPath = segments.slice(0, segments.length - 1).join("/");
   const fileName = segments.at(-1);
 
-  if (fileExists(directoryPath, fileName))
+  const parentDirectory = FILE_SYSTEM[resolvePath(directoryPath)];
+  parentDirectory[fileName] = {
+    content: parentDirectory[fileName]?.content ?? "",
+  };
+
+  return {
+    stdout: "",
+    stderr: "",
+  };
+};
+
+const rm = (args) => {
+  const segments = args[0].split("/");
+  const directoryPath = segments.slice(0, segments.length - 1).join("/");
+  const fileName = segments.at(-1);
+
+  if (directoryExists(resolvePath(args[0])))
     return {
       stdout: "",
-      stderr: "",
+      stderr: `rm: ${fileName}: Is a directory`,
+    };
+
+  if (!fileExists(directoryPath, fileName))
+    return {
+      stdout: "",
+      stderr: `rm: ${fileName}: No such file or directory`,
     };
 
   const parentDirectory = FILE_SYSTEM[resolvePath(directoryPath)];
-  parentDirectory[fileName] = {
-    content: "",
-  };
+  delete parentDirectory[fileName];
 
   return {
     stdout: "",
@@ -130,6 +150,7 @@ const PATH = {
   [COMMANDS.CD]: cd,
   [COMMANDS.CAT]: cat,
   [COMMANDS.TOUCH]: touch,
+  [COMMANDS.RM]: rm,
 };
 
 module.exports = {

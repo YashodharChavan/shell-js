@@ -5,6 +5,7 @@ const COMMANDS = {
   LS: "ls",
   CD: "cd",
   CAT: "cat",
+  RM: "rm",
   TOUCH: "touch",
   EXIT: "exit",
 };
