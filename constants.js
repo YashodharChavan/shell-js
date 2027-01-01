@@ -10,6 +10,7 @@ const COMMANDS = {
   MKDIR: "mkdir",
   RMDIR: "rmdir",
   WC: "wc",
+  CP: "cp",
   EXIT: "exit",
 };
 

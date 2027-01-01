@@ -6,7 +6,8 @@ const {
   fileExists,
   resolvePathSegment,
   isDirectoryEmpty,
-  createUsageError,
+  usageError,
+  basename,
 } = require("./utils");
 
 const echo = (args) => {
@@ -48,18 +49,28 @@ const ls = (args) => {
   const showAnnotations = targets.length > 1;
 
   const output = [];
-  const error = [];
+  const errors = [];
 
   for (const target of targets) {
     const targetDirectoryPath = resolvePath(target);
 
     if (!directoryExists(targetDirectoryPath)) {
-      error.push(`ls: ${targetDirectoryPath}: No such file or directory`);
+      errors.push(`ls: ${targetDirectoryPath}: No such file or directory`);
       continue;
     }
     const entries = Object.keys(FILE_SYSTEM[targetDirectoryPath]);
+    const terminalWidth = process.stdout.columns || 80;
+
     const columnWidth = Math.max(...entries.map((entry) => entry.length)) + 2;
-    const listing = entries.map((entry) => entry.padEnd(columnWidth)).join("");
+    const columnCount = Math.max(1, Math.floor(terminalWidth / columnWidth));
+    const rowCount = Math.ceil(entries.length / columnCount);
+
+    const listing = Array.from({ length: rowCount }, (_, row) =>
+      Array.from({ length: columnCount }, (_, col) => {
+        const index = col * rowCount + row;
+        return entries[index]?.padEnd(columnWidth) ?? "";
+      }).join(""),
+    ).join("\n");
 
     output.push(
       showAnnotations ? `${target}:${listing ? `\n${listing}` : ""}` : listing,
@@ -68,12 +79,12 @@ const ls = (args) => {
 
   return {
     stdout: output.join("\n\n"),
-    stderr: error.join("\n"),
+    stderr: errors.join("\n"),
   };
 };
 
 const cd = (args) => {
-  if (!args[0]) return createUsageError("cd", "directory");
+  if (!args.length) return usageError("cd", "directory");
 
   const targetDirectoryPath = resolvePath(args[0]);
   if (!directoryExists(targetDirectoryPath))
@@ -92,10 +103,10 @@ const cd = (args) => {
 };
 
 const cat = (args) => {
-  if (!args.length) return createUsageError("cat");
+  if (!args.length) return usageError("cat");
   const showAnnotations = args.length > 1;
   const output = [];
-  const error = [];
+  const errors = [];
 
   for (const arg of args) {
     const segments = arg.split("/");
@@ -103,12 +114,12 @@ const cat = (args) => {
     const fileName = segments.at(-1);
 
     if (directoryExists(resolvePath(arg))) {
-      error.push(`cat: ${fileName}: Is a directory`);
+      errors.push(`cat: ${fileName}: Is a directory`);
       continue;
     }
 
     if (!fileExists(directoryPath, fileName)) {
-      error.push(`cat: ${fileName}: No such file`);
+      errors.push(`cat: ${fileName}: No such file`);
       continue;
     }
 
@@ -123,12 +134,12 @@ const cat = (args) => {
   }
   return {
     stdout: output.join("\n\n"),
-    stderr: error.join("\n"),
+    stderr: errors.join("\n"),
   };
 };
 
 const touch = (args) => {
-  if (!args.length) return createUsageError("touch");
+  if (!args.length) return usageError("touch");
 
   for (const arg of args) {
     const segments = arg.split("/");
@@ -148,8 +159,8 @@ const touch = (args) => {
 };
 
 const rm = (args) => {
-  if (!args.length) return createUsageError("rm");
-  const error = [];
+  if (!args.length) return usageError("rm");
+  const errors = [];
 
   for (const arg of args) {
     const segments = arg.split("/");
@@ -157,12 +168,12 @@ const rm = (args) => {
     const fileName = segments.at(-1);
 
     if (directoryExists(resolvePath(arg))) {
-      error.push(`rm: ${fileName}: Is a directory`);
+      errors.push(`rm: ${fileName}: Is a directory`);
       continue;
     }
 
     if (!fileExists(directoryPath, fileName)) {
-      error.push(`rm: ${fileName}: No such file or directory`);
+      errors.push(`rm: ${fileName}: No such file or directory`);
       continue;
     }
 
@@ -172,65 +183,65 @@ const rm = (args) => {
 
   return {
     stdout: "",
-    stderr: error.join("\n"),
+    stderr: errors.join("\n"),
   };
 };
 
 const mkdir = (args) => {
-  if (!args.length) return createUsageError("mkdir", "directory_name");
-  const error = [];
+  if (!args.length) return usageError("mkdir", "directory_name");
+  const errors = [];
 
   for (const arg of args) {
     const newDirectoryPath = resolvePath(arg);
     const parentDirectoryPath = resolvePathSegment(newDirectoryPath, "..");
 
     if (directoryExists(newDirectoryPath)) {
-      error.push(`mkdir: ${arg} already exists`);
+      errors.push(`mkdir: ${arg} already exists`);
       continue;
     }
 
-    FILE_SYSTEM[parentDirectoryPath][newDirectoryPath.split("/").at(-1)] = {};
+    FILE_SYSTEM[parentDirectoryPath][basename(newDirectoryPath)] = {};
     FILE_SYSTEM[newDirectoryPath] = {};
   }
 
   return {
     stdout: "",
-    stderr: error.join("\n"),
+    stderr: errors.join("\n"),
   };
 };
 
 const rmdir = (args) => {
-  if (!args.length) return createUsageError("rmdir", "directory_name");
-  const error = [];
+  if (!args.length) return usageError("rmdir", "directory_name");
+  const errors = [];
 
   for (const arg of args) {
     const directoryPath = resolvePath(arg);
     const parent = resolvePathSegment(directoryPath, "..");
 
     if (!directoryExists(directoryPath)) {
-      error.push(`rmdir: ${args[0]}: No such file or directory`);
+      errors.push(`rmdir: ${args[0]}: No such file or directory`);
       continue;
     }
 
     if (!isDirectoryEmpty(directoryPath)) {
-      error.push(`rmdir: ${args[0]}: Directory not empty`);
+      errors.push(`rmdir: ${args[0]}: Directory not empty`);
       continue;
     }
 
-    delete FILE_SYSTEM[parent][directoryPath.split("/").at(-1)];
+    delete FILE_SYSTEM[parent][basename(directoryPath)];
     delete FILE_SYSTEM[directoryPath];
   }
 
   return {
     stdout: "",
-    stderr: error.join("\n"),
+    stderr: errors.join("\n"),
   };
 };
 
 const wc = (args) => {
-  if (!args.length) return createUsageError("wc", "file_name");
+  if (!args.length) return usageError("wc", "file_name");
   const output = [];
-  const error = [];
+  const errors = [];
 
   let totalLines = 0;
   let totalWords = 0;
@@ -239,7 +250,7 @@ const wc = (args) => {
   for (const arg of args) {
     const { stdout, stderr } = cat([arg]);
     if (stderr) {
-      error.push(stderr.replace("cat", "wc"));
+      errors.push(stderr.replace("cat", "wc"));
       continue;
     }
 
@@ -251,13 +262,61 @@ const wc = (args) => {
     totalWords += words;
     totalBytes += bytes;
 
-    output.push(`\t${lines}\t${words}\t${bytes}\t${args[0].split("/").at(-1)}`);
+    output.push(`\t${lines}\t${words}\t${bytes}\t${basename(args[0])}`);
   }
   output.push(`\t${totalLines}\t${totalWords}\t${totalBytes}\tTotal`);
 
   return {
     stdout: output.join("\n"),
-    stderr: error.join("\n"),
+    stderr: errors.join("\n"),
+  };
+};
+
+const cp = (args) => {
+  if (args.length < 2) return usageError("cp", "source_file target_file");
+  const errors = [];
+
+  const sourceFiles = args.slice(0, args.length - 1);
+  const target = args.at(-1);
+  const hasMultipleSourceFiles = sourceFiles.length > 1;
+  const targetPath = resolvePath(target);
+
+  if (hasMultipleSourceFiles && !directoryExists(targetPath))
+    return {
+      stdout: "",
+      stderr: `cp: ${target}: Not a directory`,
+    };
+
+  for (const file of sourceFiles) {
+    const filePath = resolvePath(file);
+    const baseFileName = basename(file);
+
+    const parentDirectoryPath = resolvePathSegment(filePath, "..");
+
+    if (!fileExists(parentDirectoryPath, baseFileName)) {
+      errors.push(`cp: ${file}: No such file or directory`);
+      continue;
+    }
+
+    if (hasMultipleSourceFiles || directoryExists(targetPath)) {
+      const targetDirectory = FILE_SYSTEM[targetPath];
+
+      targetDirectory[baseFileName] = {
+        content: FILE_SYSTEM[parentDirectoryPath][baseFileName].content,
+      };
+    } else {
+      const targetDirectoryPath = resolvePathSegment(targetPath, "..");
+      const targetDirectory = FILE_SYSTEM[targetDirectoryPath];
+
+      targetDirectory[target] = {
+        content: FILE_SYSTEM[parentDirectoryPath][baseFileName].content,
+      };
+    }
+  }
+
+  return {
+    stdout: "",
+    stderr: errors.join("\n"),
   };
 };
 
@@ -273,6 +332,7 @@ const PATH = {
   [COMMANDS.WC]: wc,
   [COMMANDS.MKDIR]: mkdir,
   [COMMANDS.RMDIR]: rmdir,
+  [COMMANDS.CP]: cp,
 };
 
 module.exports = {
