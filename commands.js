@@ -154,17 +154,43 @@ const mkdir = (args) => {
       stderr: "usage: mkdir directory_name",
     };
 
-  const resulting = resolvePath(args[0]);
-  const parent = resolvePathSegment(resulting, "..");
+  const newDirectoryPath = resolvePath(args[0]);
+  const parentDirectoryPath = resolvePathSegment(newDirectoryPath, "..");
 
-  if (directoryExists(resulting)) {
+  if (directoryExists(newDirectoryPath)) {
     return {
       stdout: "",
       stderr: `mkdir: ${args[0]} already exists`,
     };
   }
-  FILE_SYSTEM[parent][resulting.split("/").at(-1)] = {};
-  FILE_SYSTEM[resulting] = {};
+  FILE_SYSTEM[parentDirectoryPath][newDirectoryPath.split("/").at(-1)] = {};
+  FILE_SYSTEM[newDirectoryPath] = {};
+
+  return {
+    stdout: "",
+    stderr: "",
+  };
+};
+
+const rmdir = (args) => {
+  if (!args[0])
+    return {
+      stdout: "",
+      stderr: "usage: rmdir directory_name",
+    };
+
+  const directoryPath = resolvePath(args[0]);
+  const parent = resolvePathSegment(directoryPath, "..");
+
+  if (!directoryExists(directoryPath))
+    return {
+      stdout: "",
+      stderr: `rmdir: ${args[0]}: No such file or directory`,
+    };
+
+  
+  delete FILE_SYSTEM[parent][directoryPath.split("/").at(-1)];
+  delete FILE_SYSTEM[directoryPath];
 
   return {
     stdout: "",
@@ -182,6 +208,7 @@ const PATH = {
   [COMMANDS.TOUCH]: touch,
   [COMMANDS.RM]: rm,
   [COMMANDS.MKDIR]: mkdir,
+  [COMMANDS.RMDIR]: rmdir,
 };
 
 module.exports = {
