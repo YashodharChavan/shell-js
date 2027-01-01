@@ -38,9 +38,9 @@ const pwd = (args) => {
 
 const ls = (args) => {
   const searchDirectory = !args[0]
-    ? STATES.currentDirectory
+    ? STATES.currentDirectoryPath
     : resolvePath(args[0]);
-
+    
   if (!directoryExists(searchDirectory)) {
     return {
       stdout: "",
