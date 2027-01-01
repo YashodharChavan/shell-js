@@ -7,6 +7,7 @@ const COMMANDS = {
   CAT: "cat",
   RM: "rm",
   TOUCH: "touch",
+  MKDIR: "mkdir",
   EXIT: "exit",
 };
 

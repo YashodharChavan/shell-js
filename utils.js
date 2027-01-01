@@ -16,6 +16,7 @@ const resolvePathSegment = (currentDirectory, segment) => {
 };
 
 const resolvePath = (path) => {
+  if (path === ".") return STATES.currentDirectoryPath;
   if (path.startsWith("/")) return path;
   const segments = path.split("/").filter(Boolean);
 
@@ -37,6 +38,7 @@ const fileExists = (path, file) => {
 
 module.exports = {
   resolvePath,
+  resolvePathSegment,
   directoryExists,
   fileExists,
 };

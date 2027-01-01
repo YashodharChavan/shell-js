@@ -1,6 +1,11 @@
 const { COMMANDS, DAYS, MONTHS } = require("./constants");
 const { FILE_SYSTEM, STATES } = require("./fileSystem");
-const { resolvePath, directoryExists, fileExists } = require("./utils");
+const {
+  resolvePath,
+  directoryExists,
+  fileExists,
+  resolvePathSegment,
+} = require("./utils");
 
 const echo = (args) => {
   return {
@@ -142,6 +147,31 @@ const rm = (args) => {
   };
 };
 
+const mkdir = (args) => {
+  if (!args[0])
+    return {
+      stdout: "",
+      stderr: "usage: mkdir directory_name",
+    };
+
+  const resulting = resolvePath(args[0]);
+  const parent = resolvePathSegment(resulting, "..");
+
+  if (directoryExists(resulting)) {
+    return {
+      stdout: "",
+      stderr: `mkdir: ${args[0]} already exists`,
+    };
+  }
+  FILE_SYSTEM[parent][resulting.split("/").at(-1)] = {};
+  FILE_SYSTEM[resulting] = {};
+
+  return {
+    stdout: "",
+    stderr: "",
+  };
+};
+
 const PATH = {
   [COMMANDS.ECHO]: echo,
   [COMMANDS.DATE]: date,
@@ -151,6 +181,7 @@ const PATH = {
   [COMMANDS.CAT]: cat,
   [COMMANDS.TOUCH]: touch,
   [COMMANDS.RM]: rm,
+  [COMMANDS.MKDIR]: mkdir,
 };
 
 module.exports = {
