@@ -10,13 +10,23 @@ const FILE_SYSTEM = {
     Users: {},
     dev: {},
     System: {},
+    "a.txt": {
+      content: "good morning",
+    },
+    "b.txt": {
+      content: "good night",
+    },
   },
   "/Users": {
     yashodharchavan: {},
   },
   "/Applications": {},
   "/Library": {},
-  "/dev": {},
+  "/dev": {
+    "a.txt": {
+      content: "Good morning",
+    },
+  },
   "/System": {},
   "/Users/yashodharchavan": {
     "notes.txt": {
