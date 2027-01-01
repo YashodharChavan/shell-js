@@ -75,16 +75,21 @@ const cd = (args) => {
 };
 
 const cat = (args) => {
-  if (!fileExists(args[0]))
+  const segments = args[0].split("/");
+  const directoryPath = segments.slice(0, segments.length - 1).join("/");
+  const fileName = segments.at(-1);
+
+  if (!fileExists(directoryPath, fileName))
     return {
       stdout: "",
-      stderr: `cat: ${args[0]}: No such file or directory`,
+      stderr: `cat: ${fileName}: No such file or directory`,
     };
 
-  const fileContents = STATES.currentDirectory[args[0]].content;
+  const parentDirectory = FILE_SYSTEM[resolvePath(directoryPath)];
+  const fileContent = parentDirectory[fileName].content;
 
   return {
-    stdout: fileContents,
+    stdout: fileContent,
     stderr: "",
   };
 };

@@ -28,8 +28,11 @@ const directoryExists = (path) => {
   return Object.keys(FILE_SYSTEM).includes(path);
 };
 
-const fileExists = (file) => {
-  return Object.keys(STATES.currentDirectory).includes(file);
+const fileExists = (directory, file) => {
+  const directoryPath = resolvePath(directory);
+  const searchDirectory = FILE_SYSTEM[directoryPath];
+
+  return Object.keys(searchDirectory).includes(file);
 };
 
 module.exports = {
