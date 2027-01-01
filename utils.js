@@ -49,6 +49,8 @@ const createUsageError = (command, desiredName = "file_name") => {
   };
 };
 
+const extractCommandFlags = (command) => command.match(/\s-\w+\s*/g)[0].trim();
+
 module.exports = {
   resolvePath,
   resolvePathSegment,
@@ -56,4 +58,5 @@ module.exports = {
   fileExists,
   isDirectoryEmpty,
   createUsageError,
+  extractCommandFlags,
 };

@@ -204,6 +204,28 @@ const rmdir = (args) => {
   };
 };
 
+const wc = (args) => {
+  if (!args[0]) return createUsageError("wc", "file_name");
+
+  const { stdout, stderr } = cat(args);
+
+  if (stderr) {
+    return {
+      stdout: "",
+      stderr: stderr.replace("cat", "wc"),
+    };
+  }
+
+  const lines = stdout.match(/\n/g)?.length || 0;
+  const words = stdout.match(/\b\w+\b/g)?.length || 0;
+  const bytes = stdout.length;
+
+  return {
+    stdout: `\t${lines}\t${words}\t${bytes}\t${args[0]}`,
+    stderr,
+  };
+};
+
 const PATH = {
   [COMMANDS.ECHO]: echo,
   [COMMANDS.DATE]: date,
@@ -213,6 +235,7 @@ const PATH = {
   [COMMANDS.CAT]: cat,
   [COMMANDS.TOUCH]: touch,
   [COMMANDS.RM]: rm,
+  [COMMANDS.WC]: wc,
   [COMMANDS.MKDIR]: mkdir,
   [COMMANDS.RMDIR]: rmdir,
 };

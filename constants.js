@@ -9,6 +9,7 @@ const COMMANDS = {
   TOUCH: "touch",
   MKDIR: "mkdir",
   RMDIR: "rmdir",
+  WC: "wc",
   EXIT: "exit",
 };
 
