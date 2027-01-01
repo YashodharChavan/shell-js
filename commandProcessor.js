@@ -1,6 +1,6 @@
 const { PATH } = require("./commands");
 
-const process = (command, args) => {
+const processCommand = (command, args) => {
   if (!(command in PATH))
     return {
       stdout: "",
@@ -11,5 +11,5 @@ const process = (command, args) => {
 };
 
 module.exports = {
-  process,
+  processCommand,
 };

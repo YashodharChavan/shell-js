@@ -6,6 +6,7 @@ const {
   fileExists,
   resolvePathSegment,
   isDirectoryEmpty,
+  createUsageError,
 } = require("./utils");
 
 const echo = (args) => {
@@ -43,17 +44,17 @@ const pwd = (args) => {
 };
 
 const ls = (args) => {
-  const searchDirectory = !args[0]
+  const targetDirectoryPath = !args[0]
     ? STATES.currentDirectoryPath
     : resolvePath(args[0]);
 
-  if (!directoryExists(searchDirectory)) {
+  if (!directoryExists(targetDirectoryPath)) {
     return {
       stdout: "",
-      stderr: `ls: ${searchDirectory}: No such file or directory`,
+      stderr: `ls: ${targetDirectoryPath}: No such file or directory`,
     };
   }
-  const entries = Object.keys(FILE_SYSTEM[searchDirectory]);
+  const entries = Object.keys(FILE_SYSTEM[targetDirectoryPath]);
   const columnWidth = Math.max(...entries.map((entry) => entry.length)) + 2;
 
   return {
@@ -63,16 +64,17 @@ const ls = (args) => {
 };
 
 const cd = (args) => {
-  const newPath = resolvePath(args[0]);
+  if (!args[0]) return createUsageError("cd", "directory");
 
-  if (!directoryExists(newPath))
+  const targetDirectoryPath = resolvePath(args[0]);
+  if (!directoryExists(targetDirectoryPath))
     return {
       stdout: "",
       stderr: `cd: no such file or directory: ${args[0]}`,
     };
 
-  STATES.currentDirectory = FILE_SYSTEM[newPath];
-  STATES.currentDirectoryPath = newPath;
+  STATES.currentDirectory = FILE_SYSTEM[targetDirectoryPath];
+  STATES.currentDirectoryPath = targetDirectoryPath;
 
   return {
     stdout: "",
@@ -81,6 +83,8 @@ const cd = (args) => {
 };
 
 const cat = (args) => {
+  if (!args[0]) return createUsageError("cat");
+
   const segments = args[0].split("/");
   const directoryPath = segments.slice(0, segments.length - 1).join("/");
   const fileName = segments.at(-1);
@@ -107,6 +111,8 @@ const cat = (args) => {
 };
 
 const touch = (args) => {
+  if (!args[0]) return createUsageError("touch");
+
   const segments = args[0].split("/");
   const directoryPath = segments.slice(0, segments.length - 1).join("/");
   const fileName = segments.at(-1);
@@ -123,6 +129,8 @@ const touch = (args) => {
 };
 
 const rm = (args) => {
+  if (!args[0]) return createUsageError("rm");
+
   const segments = args[0].split("/");
   const directoryPath = segments.slice(0, segments.length - 1).join("/");
   const fileName = segments.at(-1);
@@ -149,11 +157,7 @@ const rm = (args) => {
 };
 
 const mkdir = (args) => {
-  if (!args[0])
-    return {
-      stdout: "",
-      stderr: "usage: mkdir directory_name",
-    };
+  if (!args[0]) return createUsageError("mkdir", "directory_name");
 
   const newDirectoryPath = resolvePath(args[0]);
   const parentDirectoryPath = resolvePathSegment(newDirectoryPath, "..");
@@ -174,11 +178,7 @@ const mkdir = (args) => {
 };
 
 const rmdir = (args) => {
-  if (!args[0])
-    return {
-      stdout: "",
-      stderr: "usage: rmdir directory_name",
-    };
+  if (!args[0]) return createUsageError("rmdir", "directory_name");
 
   const directoryPath = resolvePath(args[0]);
   const parent = resolvePathSegment(directoryPath, "..");

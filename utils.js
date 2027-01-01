@@ -42,10 +42,18 @@ const isDirectoryEmpty = (directoryPath) => {
   return Object.keys(directory).length === 0;
 };
 
+const createUsageError = (command, desiredName = "file_name") => {
+  return {
+    stdout: "",
+    stderr: `usage: ${command} ${desiredName}`,
+  };
+};
+
 module.exports = {
   resolvePath,
   resolvePathSegment,
   directoryExists,
   fileExists,
   isDirectoryEmpty,
+  createUsageError,
 };
