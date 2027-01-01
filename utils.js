@@ -24,12 +24,12 @@ const resolvePath = (path) => {
   }, STATES.currentDirectoryPath);
 };
 
-const directoryExists = (path) => {
-  return Object.keys(FILE_SYSTEM).includes(path);
+const directoryExists = (directory) => {
+  return Object.keys(FILE_SYSTEM).includes(directory);
 };
 
-const fileExists = (directory, file) => {
-  const directoryPath = resolvePath(directory);
+const fileExists = (path, file) => {
+  const directoryPath = resolvePath(path);
   const searchDirectory = FILE_SYSTEM[directoryPath];
 
   return Object.keys(searchDirectory).includes(file);

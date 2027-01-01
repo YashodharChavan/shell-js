@@ -5,14 +5,14 @@ const FILE_TYPES = {
 
 const FILE_SYSTEM = {
   "/": {
-    Applications: { type: FILE_TYPES.DIRECTORY },
-    Library: { type: FILE_TYPES.DIRECTORY },
-    Users: { type: FILE_TYPES.DIRECTORY },
-    dev: { type: FILE_TYPES.DIRECTORY },
-    System: { type: FILE_TYPES.DIRECTORY },
+    Applications: {},
+    Library: {},
+    Users: {},
+    dev: {},
+    System: {},
   },
   "/Users": {
-    yashodharchavan: { type: FILE_TYPES.DIRECTORY },
+    yashodharchavan: {},
   },
   "/Applications": {},
   "/Library": {},
@@ -20,7 +20,6 @@ const FILE_SYSTEM = {
   "/System": {},
   "/Users/yashodharchavan": {
     "notes.txt": {
-      type: FILE_TYPES.FILE,
       content: "Hello world",
     },
   },
@@ -32,6 +31,7 @@ const STATES = {
 };
 
 module.exports = {
+  FILE_TYPES,
   FILE_SYSTEM,
   STATES,
 };
