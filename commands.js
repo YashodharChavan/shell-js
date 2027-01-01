@@ -5,6 +5,7 @@ const {
   directoryExists,
   fileExists,
   resolvePathSegment,
+  isDirectoryEmpty,
 } = require("./utils");
 
 const echo = (args) => {
@@ -188,7 +189,12 @@ const rmdir = (args) => {
       stderr: `rmdir: ${args[0]}: No such file or directory`,
     };
 
-  
+  if (!isDirectoryEmpty(directoryPath))
+    return {
+      stdout: "",
+      stderr: `rmdir: ${args[0]}: Directory not empty`,
+    };
+
   delete FILE_SYSTEM[parent][directoryPath.split("/").at(-1)];
   delete FILE_SYSTEM[directoryPath];
 

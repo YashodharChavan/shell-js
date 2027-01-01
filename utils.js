@@ -36,9 +36,16 @@ const fileExists = (path, file) => {
   return Object.keys(searchDirectory).includes(file);
 };
 
+const isDirectoryEmpty = (directoryPath) => {
+  const directory = FILE_SYSTEM[directoryPath];
+
+  return Object.keys(directory).length === 0;
+};
+
 module.exports = {
   resolvePath,
   resolvePathSegment,
   directoryExists,
   fileExists,
+  isDirectoryEmpty,
 };
