@@ -45,19 +45,28 @@ const ls = (args) => {
   };
 };
 
-const resolvePath = (path) => {
-  if (path.startsWith("/")) return path;
+const resolvePathSegment = (currentDirectory, segment) => {
+  if (segment.startsWith("..")) {
+    const pathSegments = currentDirectory.split("/");
+    const parentDirectory = pathSegments
+      .slice(0, pathSegments.length - 1)
+      .join("/");
 
-  if (path.startsWith("..")) {
-    const parts = path.split("/").filter(Boolean).length;
-    const entries = STATES.currentDirectoryPath.split("/");
-
-    const newPath = entries.slice(0, entries.length - parts).join("/");
-    return newPath === "" ? "/" : newPath;
+    return !parentDirectory ? "/" : parentDirectory;
   }
 
-  const currentPath = STATES.currentDirectoryPath;
-  return currentPath === "/" ? currentPath + path : currentPath + "/" + path;
+  return currentDirectory === "/"
+    ? currentDirectory + segment
+    : currentDirectory + "/" + segment;
+};
+
+const resolvePath = (path) => {
+  if (path.startsWith("/")) return path;
+  const segments = path.split("/").filter(Boolean);
+
+  return segments.reduce((currentDirectory, segment) => {
+    return resolvePathSegment(currentDirectory, segment);
+  }, STATES.currentDirectoryPath);
 };
 
 const cd = (args) => {
