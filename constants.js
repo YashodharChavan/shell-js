@@ -4,6 +4,7 @@ const COMMANDS = {
   PWD: "pwd",
   LS: "ls",
   CD: "cd",
+  CAT: "cat",
   EXIT: "exit",
 };
 

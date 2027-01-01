@@ -5,14 +5,14 @@ const FILE_TYPES = {
 
 const FILE_SYSTEM = {
   "/": {
-    Applications: { type: "directory" },
-    Library: { type: "directory" },
-    Users: { type: "directory" },
-    dev: { type: "directory" },
-    System: { type: "directory" },
+    Applications: { type: FILE_TYPES.DIRECTORY },
+    Library: { type: FILE_TYPES.DIRECTORY },
+    Users: { type: FILE_TYPES.DIRECTORY },
+    dev: { type: FILE_TYPES.DIRECTORY },
+    System: { type: FILE_TYPES.DIRECTORY },
   },
   "/Users": {
-    yashodharchavan: { type: "directory" },
+    yashodharchavan: { type: FILE_TYPES.DIRECTORY },
   },
   "/Applications": {},
   "/Library": {},
@@ -20,7 +20,7 @@ const FILE_SYSTEM = {
   "/System": {},
   "/Users/yashodharchavan": {
     "notes.txt": {
-      type: "file",
+      type: FILE_TYPES.FILE,
       content: "Hello world",
     },
   },

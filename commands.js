@@ -1,6 +1,6 @@
 const { COMMANDS, DAYS, MONTHS } = require("./constants");
 const { FILE_SYSTEM, STATES } = require("./fileSystem");
-const { resolvePath, directoryExists } = require("./utils");
+const { resolvePath, directoryExists, fileExists } = require("./utils");
 
 const echo = (args) => {
   return {
@@ -40,7 +40,7 @@ const ls = (args) => {
   const searchDirectory = !args[0]
     ? STATES.currentDirectoryPath
     : resolvePath(args[0]);
-    
+
   if (!directoryExists(searchDirectory)) {
     return {
       stdout: "",
@@ -62,7 +62,7 @@ const cd = (args) => {
   if (!directoryExists(newPath))
     return {
       stdout: "",
-      stderr: `cd: no such file or directory: ${args}`,
+      stderr: `cd: no such file or directory: ${args[0]}`,
     };
 
   STATES.currentDirectory = FILE_SYSTEM[newPath];
@@ -74,12 +74,28 @@ const cd = (args) => {
   };
 };
 
+const cat = (args) => {
+  if (!fileExists(args[0]))
+    return {
+      stdout: "",
+      stderr: `cat: ${args[0]}: No such file or directory`,
+    };
+
+  const fileContents = STATES.currentDirectory[args[0]].content;
+
+  return {
+    stdout: fileContents,
+    stderr: "",
+  };
+};
+
 const PATH = {
   [COMMANDS.ECHO]: echo,
   [COMMANDS.DATE]: date,
   [COMMANDS.PWD]: pwd,
   [COMMANDS.LS]: ls,
   [COMMANDS.CD]: cd,
+  [COMMANDS.CAT]: cat,
 };
 
 module.exports = {

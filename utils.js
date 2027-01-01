@@ -28,7 +28,12 @@ const directoryExists = (path) => {
   return Object.keys(FILE_SYSTEM).includes(path);
 };
 
+const fileExists = (file) => {
+  return Object.keys(STATES.currentDirectory).includes(file);
+};
+
 module.exports = {
   resolvePath,
   directoryExists,
+  fileExists,
 };
