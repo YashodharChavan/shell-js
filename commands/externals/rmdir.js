@@ -3,17 +3,18 @@ const { FILE_SYSTEM } = require("../../file-system/fileSystem");
 const {
   resolvePath,
   directoryExists,
-  resolvePathSegment,
+  parentDirectoryPath,
   isDirectoryEmpty,
 } = require("../../file-system/helper");
+const { STATES } = require("../../shell/states");
 
 const rmdir = (args) => {
   if (!args.length) return usageError("rmdir", "directory_name");
   const errors = [];
 
   for (const arg of args) {
-    const directoryPath = resolvePath(arg);
-    const parent = resolvePathSegment(directoryPath, "..");
+    const directoryPath = resolvePath(arg, STATES.currentDirectoryPath);
+    const parent = parentDirectoryPath(directoryPath);
 
     if (!directoryExists(directoryPath)) {
       errors.push(`rmdir: ${args[0]}: No such file or directory`);

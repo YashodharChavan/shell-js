@@ -1,9 +1,10 @@
 const { usageError, basename } = require("../../utils");
 const { FILE_SYSTEM } = require("../../file-system/fileSystem");
+const { STATES } = require("../../shell/states");
 const {
   resolvePath,
   directoryExists,
-  resolvePathSegment,
+  parentDirectoryPath,
   fileExists,
 } = require("../../file-system/helper");
 
@@ -14,7 +15,7 @@ const cp = (args) => {
   const sourceFiles = args.slice(0, args.length - 1);
   const target = args.at(-1);
   const hasMultipleSourceFiles = sourceFiles.length > 1;
-  const targetPath = resolvePath(target);
+  const targetPath = resolvePath(target, STATES.currentDirectoryPath);
 
   if (hasMultipleSourceFiles && !directoryExists(targetPath))
     return {
@@ -23,12 +24,12 @@ const cp = (args) => {
     };
 
   for (const file of sourceFiles) {
-    const filePath = resolvePath(file);
+    const filePath = resolvePath(file, STATES.currentDirectoryPath);
     const baseFileName = basename(file);
 
-    const parentDirectoryPath = resolvePathSegment(filePath, "..");
+    const parentDirectoryPath = parentDirectoryPath(filePath);
 
-    if (!fileExists(parentDirectoryPath, baseFileName)) {
+    if (!fileExists(filePath)) {
       errors.push(`cp: ${file}: No such file or directory`);
       continue;
     }
@@ -40,7 +41,7 @@ const cp = (args) => {
         content: FILE_SYSTEM[parentDirectoryPath][baseFileName].content,
       };
     } else {
-      const targetDirectoryPath = resolvePathSegment(targetPath, "..");
+      const targetDirectoryPath = parentDirectoryPath(targetPath);
       const targetDirectory = FILE_SYSTEM[targetDirectoryPath];
 
       targetDirectory[target] = {

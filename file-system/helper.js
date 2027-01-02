@@ -1,40 +1,35 @@
-const { STATES } = require("../shell/states");
 const { FILE_SYSTEM } = require("../file-system/fileSystem");
+const { basename } = require("../utils");
 
-const resolvePathSegment = (currentDirectory, segment) => {
-  if (segment.startsWith("..")) {
-    const pathSegments = currentDirectory.split("/");
-    const parentDirectory = pathSegments
-      .slice(0, pathSegments.length - 1)
-      .join("/");
+const resolvePath = (path, currentDirectory) => {
+  const segments = path.startsWith("/")
+    ? []
+    : currentDirectory.split("/").filter(Boolean);
 
-    return !parentDirectory ? "/" : parentDirectory;
+  for (const segment of path.split("/")) {
+    if (!segment || segment === ".") continue;
+
+    if (segment === "..") segments.pop();
+    else segments.push(segment);
   }
 
-  return currentDirectory === "/"
-    ? currentDirectory + segment
-    : currentDirectory + "/" + segment;
+  return "/" + segments.join("/");
 };
 
-const resolvePath = (path) => {
-  if (path === ".") return STATES.currentDirectoryPath;
-  if (path.startsWith("/")) return path;
-  const segments = path.split("/").filter(Boolean);
-
-  return segments.reduce((currentDirectory, segment) => {
-    return resolvePathSegment(currentDirectory, segment);
-  }, STATES.currentDirectoryPath);
+const parentDirectoryPath = (currentDirectoryPath) => {
+  return resolvePath("..", currentDirectoryPath);
 };
 
 const directoryExists = (directory) => {
   return Object.keys(FILE_SYSTEM).includes(directory);
 };
 
-const fileExists = (path, file) => {
-  const directoryPath = resolvePath(path);
+const fileExists = (file) => {
+  const directoryPath = parentDirectoryPath(file);
+  const fileName = basename(file);
   const searchDirectory = FILE_SYSTEM[directoryPath];
 
-  return Object.keys(searchDirectory).includes(file);
+  return Object.keys(searchDirectory).includes(fileName);
 };
 
 const isDirectoryEmpty = (directoryPath) => {
@@ -45,7 +40,7 @@ const isDirectoryEmpty = (directoryPath) => {
 
 module.exports = {
   resolvePath,
-  resolvePathSegment,
+  parentDirectoryPath,
   directoryExists,
   fileExists,
   isDirectoryEmpty,

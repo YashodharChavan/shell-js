@@ -5,7 +5,7 @@ const { usageError } = require("../../utils");
 const cd = (args) => {
   if (!args.length) return usageError("cd", "directory");
 
-  const targetDirectoryPath = resolvePath(args[0]);
+  const targetDirectoryPath = resolvePath(args[0], STATES.currentDirectoryPath);
   if (!directoryExists(targetDirectoryPath))
     return {
       stdout: "",

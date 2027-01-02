@@ -1,5 +1,6 @@
 const { resolvePath, directoryExists } = require("../../file-system/helper");
 const { FILE_SYSTEM } = require("../../file-system/fileSystem");
+const { STATES } = require("../../shell/states");
 
 const ls = (args) => {
   const targets = args.length === 0 ? ["."] : args;
@@ -9,7 +10,10 @@ const ls = (args) => {
   const errors = [];
 
   for (const target of targets) {
-    const targetDirectoryPath = resolvePath(target);
+    const targetDirectoryPath = resolvePath(
+      target,
+      STATES.currentDirectoryPath,
+    );
 
     if (!directoryExists(targetDirectoryPath)) {
       errors.push(`ls: ${targetDirectoryPath}: No such file or directory`);
