@@ -1,0 +1,39 @@
+const {
+  usageError,
+  resolvePath,
+  directoryExists,
+  resolvePathSegment,
+} = require("../../utils");
+const { FILE_SYSTEM } = require("../../utils");
+
+const rmdir = (args) => {
+  if (!args.length) return usageError("rmdir", "directory_name");
+  const errors = [];
+
+  for (const arg of args) {
+    const directoryPath = resolvePath(arg);
+    const parent = resolvePathSegment(directoryPath, "..");
+
+    if (!directoryExists(directoryPath)) {
+      errors.push(`rmdir: ${args[0]}: No such file or directory`);
+      continue;
+    }
+
+    if (!isDirectoryEmpty(directoryPath)) {
+      errors.push(`rmdir: ${args[0]}: Directory not empty`);
+      continue;
+    }
+
+    delete FILE_SYSTEM[parent][basename(directoryPath)];
+    delete FILE_SYSTEM[directoryPath];
+  }
+
+  return {
+    stdout: "",
+    stderr: errors.join("\n"),
+  };
+};
+
+module.exports = {
+  rmdir,
+};

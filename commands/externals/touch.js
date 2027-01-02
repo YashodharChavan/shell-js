@@ -1,0 +1,26 @@
+const { usageError, resolvePath } = require("../../utils");
+const { FILE_SYSTEM } = require("../../fileSystem");
+
+const touch = (args) => {
+  if (!args.length) return usageError("touch");
+
+  for (const arg of args) {
+    const segments = arg.split("/");
+    const directoryPath = segments.slice(0, segments.length - 1).join("/");
+    const fileName = segments.at(-1);
+
+    const parentDirectory = FILE_SYSTEM[resolvePath(directoryPath)];
+    parentDirectory[fileName] = {
+      content: parentDirectory[fileName]?.content ?? "",
+    };
+  }
+
+  return {
+    stdout: "",
+    stderr: "",
+  };
+};
+
+module.exports = {
+  touch,
+};
