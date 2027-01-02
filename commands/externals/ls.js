@@ -1,4 +1,5 @@
-const { resolvePath, directoryExists } = require("../../utils");
+const { resolvePath, directoryExists } = require("../../file-system/helper");
+const { FILE_SYSTEM } = require("../../file-system/fileSystem");
 
 const ls = (args) => {
   const targets = args.length === 0 ? ["."] : args;

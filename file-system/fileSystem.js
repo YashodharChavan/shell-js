@@ -1,8 +1,3 @@
-const FILE_TYPES = {
-  DIRECTORY: "directory",
-  FILE: "file",
-};
-
 const FILE_SYSTEM = {
   "/": {
     Applications: {},
@@ -35,13 +30,6 @@ const FILE_SYSTEM = {
   },
 };
 
-const STATES = {
-  currentDirectory: FILE_SYSTEM["/"],
-  currentDirectoryPath: "/",
-};
-
 module.exports = {
-  FILE_TYPES,
   FILE_SYSTEM,
-  STATES,
 };

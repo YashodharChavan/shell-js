@@ -1,10 +1,11 @@
+const { usageError, basename } = require("../../utils");
+const { FILE_SYSTEM } = require("../../file-system/fileSystem");
 const {
-  usageError,
   resolvePath,
   directoryExists,
   resolvePathSegment,
-} = require("../../utils");
-const { FILE_SYSTEM } = require("../../utils");
+  isDirectoryEmpty,
+} = require("../../file-system/helper");
 
 const rmdir = (args) => {
   if (!args.length) return usageError("rmdir", "directory_name");

@@ -1,10 +1,10 @@
+const { usageError } = require("../../utils");
+const { FILE_SYSTEM } = require("../../file-system/fileSystem");
 const {
-  usageError,
-  directoryExists,
   resolvePath,
+  directoryExists,
   fileExists,
-} = require("../../utils");
-const { FILE_SYSTEM } = require("../../fileSystem");
+} = require("../../file-system/helper");
 
 const cat = (args) => {
   if (!args.length) return usageError("cat");

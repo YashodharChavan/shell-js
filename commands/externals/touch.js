@@ -1,5 +1,6 @@
-const { usageError, resolvePath } = require("../../utils");
-const { FILE_SYSTEM } = require("../../fileSystem");
+const { usageError } = require("../../utils");
+const { FILE_SYSTEM } = require("../../file-system/fileSystem");
+const { resolvePath } = require("../../file-system/helper");
 
 const touch = (args) => {
   if (!args.length) return usageError("touch");

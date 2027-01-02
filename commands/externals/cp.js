@@ -1,11 +1,11 @@
+const { usageError, basename } = require("../../utils");
+const { FILE_SYSTEM } = require("../../file-system/fileSystem");
 const {
-  usageError,
   resolvePath,
   directoryExists,
   resolvePathSegment,
-  basename,
-} = require("../../utils");
-const { FILE_SYSTEM } = require("../../utils");
+  fileExists,
+} = require("../../file-system/helper");
 
 const cp = (args) => {
   if (args.length < 2) return usageError("cp", "source_file target_file");

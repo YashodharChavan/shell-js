@@ -1,4 +1,4 @@
-const { STATES } = require("../../fileSystem");
+const { STATES } = require("../../file-system/fileSystem");
 
 const pwd = (args) => {
   return {

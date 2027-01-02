@@ -1,6 +1,6 @@
 const { COMMANDS } = require("./constants");
-const { STATES } = require("./fileSystem");
-const { processCommand } = require("./commandProcessor");
+const { STATES } = require("./shell/states");
+const { processCommand } = require("./shell/commandProcessor");
 const stdin = require("prompt-sync")();
 
 process.on("SIGINT", () => {

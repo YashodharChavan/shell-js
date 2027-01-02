@@ -1,5 +1,6 @@
-const { STATES } = require("../../fileSystem");
-const { usageError, resolvePath, directoryExists } = require("../../utils");
+const { STATES } = require("../../shell/states");
+const { resolvePath, directoryExists } = require("../../file-system/helper");
+const { usageError } = require("../../utils");
 
 const cd = (args) => {
   if (!args.length) return usageError("cd", "directory");
@@ -11,7 +12,6 @@ const cd = (args) => {
       stderr: `cd: no such file or directory: ${args[0]}`,
     };
 
-  STATES.currentDirectory = FILE_SYSTEM[targetDirectoryPath];
   STATES.currentDirectoryPath = targetDirectoryPath;
 
   return {
